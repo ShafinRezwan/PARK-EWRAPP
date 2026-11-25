@@ -285,7 +285,7 @@ export default function EWRPreview({
               {/* Main document border */}
               <div className="flex min-h-0 flex-1 flex-col border border-black">
                 {/* Header */}
-                <header className="relative h-[23%] shrink-0  px-[1.2%] py-[1.5%]">
+                <header className="relative shrink-0 px-[1.2%] py-[1.5%] pb-2">
                   <div className="grid grid-cols-[28%_44%_28%] items-start">
                     <div>
                       <Image
@@ -376,7 +376,7 @@ export default function EWRPreview({
 
                   {/* Equipment */}
                   <ReportSection
-                    columns="grid-cols-[45%_17%_9%_10%_19%]"
+                    columns="grid-cols-[41%_16%_10%_15%_18%]"
                     headerBorder
                     headers={[
                       "Equipment & Rented Trucks Name",
@@ -403,7 +403,7 @@ export default function EWRPreview({
 
                   {/* Materials */}
                   <ReportSection
-                    columns="grid-cols-[45%_17%_10%_10%_18%]"
+                    columns="grid-cols-[41%_16%_10%_15%_18%]"
                     headerBorder
                     headers={["Materials", "Unit", "Qty.", "Price", "Amount"]}
                     rows={formData.materials.map((row) => {
@@ -478,9 +478,7 @@ export default function EWRPreview({
                 {/* Grand Total */}
                 <div className="flex h-[5%] shrink-0 flex-col justify-center border-t border-black px-[2%] text-[8px] font-bold uppercase">
                   <div className="flex justify-end">
-                    <span className="w-[36%] text-right">
-                      Total&nbsp;&nbsp;$
-                    </span>
+                    <span className="w-[36%] text-right">Total</span>
 
                     <span className="w-[15%] text-right">
                       {moneyFormatter.format(grandTotal)}
@@ -729,7 +727,18 @@ function ReportSection({
     At least one row is always rendered so an empty section
     still receives some space.
   */
-  const displayRows = rows.length > 0 ? rows : [Array(headers.length).fill("")];
+  const filledRows = rows.filter((row) =>
+    row.some((value) => String(value ?? "").trim() !== ""),
+  );
+
+  const displayRows =
+    filledRows.length > 0 ? filledRows : [Array(headers.length).fill("")];
+
+  const amountColumnIndex = headers.indexOf("Amount");
+
+  const firstAmountRowIndex = displayRows.findIndex(
+    (row) => (row[amountColumnIndex] ?? "").trim() !== "",
+  );
 
   /*
     More rows = this section receives more of the available
@@ -743,10 +752,11 @@ function ReportSection({
 
   return (
     <section
-      className="flex min-h-0 flex-col overflow-hidden"
+      className="ewr-report-section flex min-h-0 flex-col"
       style={{
         flexGrow: sectionWeight,
-        flexBasis: 0,
+        flexBasis: "auto",
+        flexShrink: 0,
       }}
     >
       {/* Column headers */}
@@ -758,7 +768,7 @@ function ReportSection({
         {headers.map((header, index) => (
           <div
             key={`${header}-${index}`}
-            className={`flex min-w-0 items-center px-2 ${
+            className={`flex min-w-0 items-center px-[2px] ${
               index < headers.length - 1 ? "border-r border-black" : ""
             } ${index === 0 ? "justify-start" : "justify-center"}`}
           >
@@ -768,17 +778,17 @@ function ReportSection({
       </div>
 
       {/* Row area */}
-      <div className="min-h-0 flex-1 overflow-hidden border-b border-black">
+      <div className="ewr-section-rows min-h-0 flex-1 border-b border-black">
         <div className="flex h-full flex-col">
           {displayRows.map((row, rowIndex) => (
             <div
               key={rowIndex}
-              className={`grid h-5 shrink-0 text-[7px] ${columns}`}
+              className={`grid min-h-2 shrink-0 text-[7px] leading-tight ${columns}`}
             >
               {headers.map((_, columnIndex) => (
                 <div
                   key={columnIndex}
-                  className={`flex min-w-0 items-center overflow-hidden px-2 ${
+                  className={`flex min-w-0 items-center overflow-hidden px-[2px] ${
                     columnIndex < headers.length - 1
                       ? "border-r border-black"
                       : ""
@@ -798,7 +808,11 @@ function ReportSection({
                       row[0] === "Invoice Subtotal" ? "font-bold" : ""
                     }`}
                   >
-                    {row[columnIndex] ?? ""}
+                    {columnIndex === amountColumnIndex &&
+                    rowIndex !== firstAmountRowIndex &&
+                    row[0] !== "Invoice Subtotal"
+                      ? (row[columnIndex] ?? "").replace("$", "")
+                      : (row[columnIndex] ?? "")}
                   </span>
                 </div>
               ))}
@@ -823,7 +837,7 @@ function ReportSection({
 
       {/* Section total */}
       <div
-        className={`grid h-8 shrink-0 text-[8px] font-bold uppercase ${columns}`}
+        className={`grid h-5 shrink-0 text-[8px] font-bold uppercase ${columns}`}
       >
         <div className="col-[1/-2] flex items-center justify-end px-2">
           {totalLabel}

@@ -197,4 +197,17 @@
   .ewr-print-document .text-\[14px\] {
     font-size: 22px !important;
   }
+
+  .ewr-report-section {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-basis: 0 !important;
+    flex-shrink: 1 !important;
+    min-height: 0 !important;
+  }
+
+  .ewr-section-rows {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+  }
 }
