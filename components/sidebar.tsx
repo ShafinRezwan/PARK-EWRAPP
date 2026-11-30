@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import ConnectOutlook from "@/components/EWR/ConnectOutlook";
 import { usePathname, useRouter } from "next/navigation";
 type SidebarProps = {
   user: {
@@ -37,7 +38,7 @@ export default function Sidebar({ user }: SidebarProps) {
     }
   };
   return (
-    <aside className="flex sticky top-0  h-screen shrink-0  w-64 flex-col border-r-4 border-park-green bg-white">
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto border-r-4 border-park-green bg-white">
       <div className="flex justify-center px-5 py-5">
         <Image
           src="/images/ppl-logo.png"
@@ -81,6 +82,9 @@ export default function Sidebar({ user }: SidebarProps) {
         })}
       </nav>
       <div className="mt-auto px-4 pb-5">
+        <div className="mb-5">
+          <ConnectOutlook />
+        </div>
         <div className="flex flex-col items-center">
           <div className="mb-1 flex h-10 w-10 items-end justify-center">
             <div className="relative">

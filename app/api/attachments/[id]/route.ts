@@ -167,13 +167,15 @@ export async function GET(
     return new Response(webStream, {
       status: 200,
       headers: {
-        "Content-Type": contentType,
-        "Content-Disposition":
-          `inline; filename="${safeName}"`,
-        "Content-Length": String(fileInfo.size),
-        "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
+  "Content-Type": contentType,
+  "Content-Disposition":
+    `inline; filename="${safeName}"`,
+  "Content-Length": String(fileInfo.size),
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+},
     });
   } catch (error) {
     console.error("LOAD ATTACHMENT ERROR:", error);

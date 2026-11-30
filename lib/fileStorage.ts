@@ -26,6 +26,33 @@ export function getUploadRoot(): string {
   return path.resolve(root);
 }
 
+export function resolveStoredPath(
+  pathname: string
+): string {
+  const root = getUploadRoot();
+
+  const absolutePath = path.resolve(
+    root,
+    ...pathname.split("/")
+  );
+
+  const relativePath = path.relative(
+    root,
+    absolutePath
+  );
+
+  if (
+    !relativePath ||
+    relativePath === ".." ||
+    relativePath.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativePath)
+  ) {
+    throw new Error("Invalid attachment storage path.");
+  }
+
+  return absolutePath;
+}
+
 export function getExtension(mimeType: string) {
   return allowedTypes.get(mimeType) ?? null;
 }

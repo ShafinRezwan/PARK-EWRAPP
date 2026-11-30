@@ -1,0 +1,2 @@
+ALTER TYPE public."ReportStatus"
+ADD VALUE IF NOT EXISTS 'SENT' AFTER 'DRAFT';
