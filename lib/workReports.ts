@@ -32,6 +32,7 @@ type ReportDetailRow = {
   jobId: string | null;
   jobNumber: string | null;
   jobName: string | null;
+  status: WorkReports["status"];
 };
 
 type LabourRow = {
@@ -111,29 +112,31 @@ export type ExistingWorkReport = {
   id: string;
   ewrNumber: string;
   formData: EWRFormData;
+  status: string;
 };
 
 export async function getWorkReportById(
   id: string
 ): Promise<ExistingWorkReport | null> {
   const reportResult = await pool.query<ReportDetailRow>(
-    `SELECT
-       r."id",
-       r."ewrNumber",
-       r."workDate",
-       r."recipient",
-       r."address",
-       r."description",
-       j."id" AS "jobId",
-       j."jobNumber",
-       j."jobName"
-     FROM "ExtraWorkReport" r
-     LEFT JOIN "Job" j
-       ON r."jobId" = j."id"
-     WHERE r."id" = $1
-     LIMIT 1`,
-    [id]
-  );
+  `SELECT
+     r."id",
+     r."ewrNumber",
+     r."workDate",
+     r."status",
+     r."recipient",
+     r."address",
+     r."description",
+     j."id" AS "jobId",
+     j."jobNumber",
+     j."jobName"
+   FROM "ExtraWorkReport" r
+   LEFT JOIN "Job" j
+     ON r."jobId" = j."id"
+   WHERE r."id" = $1
+   LIMIT 1`,
+  [id]
+);
 
   const report = reportResult.rows[0];
 
@@ -219,10 +222,11 @@ export async function getWorkReportById(
   ]);
 
   return {
-    id: report.id,
-    ewrNumber: report.ewrNumber,
+  id: report.id,
+  ewrNumber: report.ewrNumber,
+  status: report.status,
 
-    formData: {
+  formData: {
       jobId: report.jobId ?? "",
       recipient: report.recipient ?? "",
       jobNumber: report.jobNumber ?? "",

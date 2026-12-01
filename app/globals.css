@@ -31,6 +31,28 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
+@media screen {
+  #ewr-preview .ewr-data-row {
+    font-size: 7px !important;
+  }
+
+  #ewr-preview .ewr-report-section > :first-child {
+    font-size: 7px !important;
+  }
+
+  #ewr-preview .ewr-report-section > :last-child {
+    font-size: 8px !important;
+  }
+
+  #ewr-preview header h1 {
+    font-size: 14px !important;
+  }
+
+  #ewr-preview header .grid-cols-2 {
+    font-size: 8px !important;
+  }
+}
+
 @media print {
   @page {
     size: letter portrait;
@@ -173,13 +195,18 @@
     object-fit: contain !important;
   }
 
+  /* --------------------------------
+     PRINT ROW SIZING
+  -------------------------------- */
+
   .ewr-print-document .ewr-data-row {
-    height: 28px !important;
-    min-height: 28px !important;
+    height: 16px !important;
+    min-height: 16px !important;
+    flex-shrink: 0 !important;
   }
 
   /* --------------------------------
-     PRINT-ONLY FONT SIZES
+     PRINT FONT SIZES
   -------------------------------- */
 
   .ewr-print-document {
@@ -198,16 +225,24 @@
     font-size: 22px !important;
   }
 
+  /* --------------------------------
+     REPORT SECTION SIZING
+  -------------------------------- */
+
   .ewr-report-section {
     display: flex !important;
     flex-direction: column !important;
-    flex-basis: 0 !important;
-    flex-shrink: 1 !important;
-    min-height: 0 !important;
+    flex-shrink: 0 !important;
+    min-height: min-content !important;
   }
 
   .ewr-section-rows {
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
+    flex: 1 0 auto !important;
+    min-height: min-content !important;
+  }
+
+  .ewr-report-section > :first-child,
+  .ewr-report-section > :last-child {
+    flex-shrink: 0 !important;
   }
 }

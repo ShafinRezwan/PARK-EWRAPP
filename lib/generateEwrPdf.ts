@@ -107,67 +107,181 @@ export async function generateEwrPdf({
       const printStyles =
         clonedDocument.createElement("style");
 
-      printStyles.textContent = `
-        #ewr-preview {
-          box-sizing: border-box !important;
+     printStyles.textContent = `
+  #ewr-preview {
+    box-sizing: border-box !important;
 
-          width: 816px !important;
-          min-width: 816px !important;
-          max-width: none !important;
+    width: 816px !important;
+    min-width: 816px !important;
+    max-width: 816px !important;
 
-          height: 1056px !important;
-          min-height: 1056px !important;
-          max-height: none !important;
+    height: 1056px !important;
+    min-height: 1056px !important;
+    max-height: 1056px !important;
 
-          aspect-ratio: auto !important;
+    aspect-ratio: auto !important;
 
-          margin: 0 !important;
-          padding: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 
-          border: 0 !important;
-          border-radius: 0 !important;
-          box-shadow: none !important;
-          outline: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
 
-          overflow: hidden !important;
-          background: white !important;
+    overflow: hidden !important;
+    background: white !important;
 
-          font-family: Arial, Helvetica, sans-serif !important;
-          font-size: 12px !important;
-        }
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 13px !important;
+  }
 
-        #ewr-preview [class~="text-[7px]"] {
-          font-size: 11px !important;
-        }
+  /* Report title */
+  #ewr-preview header h1 {
+    font-size: 22px !important;
+    line-height: 1.15 !important;
+  }
 
-        #ewr-preview [class~="text-[8px]"] {
-          font-size: 12px !important;
-        }
+  /* Recipient, address, job information and date */
+  #ewr-preview header .grid-cols-2 {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
 
-        #ewr-preview [class~="text-[14px]"] {
-          font-size: 22px !important;
-        }
+  /* Table column headers */
+  #ewr-preview .ewr-report-section > :first-child {
+    font-size: 12px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    line-height: 1.1 !important;
+    flex-shrink: 0 !important;
+  }
 
-        #ewr-preview .ewr-data-row {
-          height: 28px !important;
-          min-height: 28px !important;
-        }
+  /* Labour, equipment, materials and invoice rows */
+  #ewr-preview .ewr-data-row {
+    font-size: 12px !important;
+    height: 16px !important;
+    min-height: 16px !important;
+    line-height: 1.15 !important;
+    flex-shrink: 0 !important;
+  }
 
-        #ewr-preview .ewr-report-section {
-          display: flex !important;
-          flex-direction: column !important;
-          flex-basis: 0 !important;
-          flex-shrink: 1 !important;
-          min-height: 0 !important;
-        }
+  /* Ensure cell text inherits the correct size */
+  #ewr-preview .ewr-data-row span {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
 
-        #ewr-preview .ewr-section-rows {
-          flex: 1 1 0% !important;
-          min-height: 0 !important;
-        }
-      `;
+  /* Individual section totals */
+  #ewr-preview .ewr-report-section > :last-child {
+    font-size: 13px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Grand total */
+  #ewr-preview [class~="h-[5%]"] {
+    font-size: 16px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Description of work */
+  #ewr-preview [class~="h-[8%]"] {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+
+  #ewr-preview [class~="h-[8%]"] p {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Preserve dynamic section layout */
+  #ewr-preview .ewr-report-section {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-shrink: 0 !important;
+    min-height: min-content !important;
+  }
+
+  #ewr-preview .ewr-section-rows {
+    flex: 1 0 auto !important;
+    min-height: min-content !important;
+  }
+`;
 
       clonedDocument.head.appendChild(printStyles);
+
+      const applyFontSize = (
+  selector: string,
+  fontSize: number,
+  lineHeight: string = "1.15"
+) => {
+  preview.querySelectorAll<HTMLElement>(selector).forEach((element) => {
+    element.style.setProperty(
+      "font-size",
+      `${fontSize}px`,
+      "important"
+    );
+
+    element.style.setProperty(
+      "line-height",
+      lineHeight,
+      "important"
+    );
+  });
+};
+
+// Report title
+applyFontSize("header h1", 22);
+
+// Recipient and job information
+applyFontSize("header .grid-cols-2, header .grid-cols-2 *", 14);
+
+// Table headers
+applyFontSize(
+  ".ewr-report-section > :first-child, .ewr-report-section > :first-child *",
+  13
+);
+
+// Table entries
+applyFontSize(".ewr-data-row, .ewr-data-row *", 13);
+
+// Section totals
+applyFontSize(
+  ".ewr-report-section > :last-child, .ewr-report-section > :last-child *",
+  14
+);
+
+// Grand total
+applyFontSize('[class~="h-[5%]"], [class~="h-[5%]"] *', 16);
+
+// Description
+applyFontSize('[class~="h-[8%]"], [class~="h-[8%]"] *', 14);
+
+// Ensure larger text fits within each row
+preview.querySelectorAll<HTMLElement>(".ewr-data-row").forEach((row) => {
+  row.style.setProperty("height", "18px", "important");
+  row.style.setProperty("min-height", "18px", "important");
+  row.style.setProperty("flex-shrink", "0", "important");
+});
+
+console.log("EWR PDF: Updated font formatting applied");
+
+const testRow = preview.querySelector(".ewr-data-row");
+
+if (testRow) {
+  console.log(
+    "PDF table font size:",
+    clonedDocument.defaultView?.getComputedStyle(testRow).fontSize
+  );
+}
+
+console.log(
+  "PDF document width:",
+  preview.getBoundingClientRect().width
+);
 
       await clonedDocument.fonts.ready;
 

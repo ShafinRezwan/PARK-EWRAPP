@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 type Props = { params: Promise<{ id: string }> };
 const VALID_STATUSES = ["DRAFT", "SENT", "PENDING_APPROVAL", "NEEDS_REVISION", "APPROVED"] as const;
-const ALLOWED_ROLES = ["ADMIN", "MASTER_USER", "CONTRACTS"];
+const ALLOWED_ROLES = ["ADMIN", "MASTER_USER", "CONTRACTS", "SUPERINTENDENT"];
 
 export async function PATCH(request: Request, { params }: Props) {
   try {

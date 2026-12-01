@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import Sidebar from "@/components/sidebar";
 import EWRForm from "@/components/EWR/EwrForm";
 import EWRPreview from "@/components/EWR/EwrPreview";
 
@@ -108,10 +107,12 @@ type Props = {
   equipmentRates: EquipmentRate[];
   materialRates: MaterialRate[];
   jobs: Job[];
+  canUpdateStatus: boolean;
 
   existingReport: EWRFormData | null;
   reportId: string | null;
   ewrNumber: string | null;
+  reportStatus: string | null;
 
   initialParams: {
     jobId: string;
@@ -132,6 +133,8 @@ export default function CreateEWRClient({
   reportId,
   initialParams,
   ewrNumber,
+  reportStatus,
+  canUpdateStatus,
 }: Props) {
   const [ewrNumberError, setEwrNumberError] = useState("");
 
@@ -167,7 +170,7 @@ export default function CreateEWRClient({
 
   return (
     <div className="flex min-h-screen bg-white">
-      <div className="grid min-w-0 flex-1 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_440px] 2xl:grid-cols-[minmax(0,1fr)_500px]">
+      <div className="grid min-w-0 flex-1 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_480px] 2xl:grid-cols-[minmax(0,1fr)_560px]">
         <main className="min-w-0 px-6 py-8 md:px-8">
           <EWRForm
             formData={formData}
@@ -183,11 +186,13 @@ export default function CreateEWRClient({
         </main>
 
         <aside className="border-l border-zinc-200 bg-zinc-50 px-4 py-8">
-          <div className="mx-auto w-full max-w-[470px] xl:sticky xl:top-6">
+          <div className="mx-auto w-full max-w-[530px] xl:sticky xl:top-6">
             <EWRPreview
               formData={formData}
               reportId={reportId}
-              ewrNumber={ewrNumberError}
+              ewrNumber={formData.ewrNumber}
+              reportStatus={reportStatus}
+              canUpdateStatus={canUpdateStatus}
             />
           </div>
         </aside>

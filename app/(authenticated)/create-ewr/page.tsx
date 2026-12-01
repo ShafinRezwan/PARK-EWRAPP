@@ -1,4 +1,5 @@
 import CreateEWRClient from "@/components/EWR/CreateEWRClient";
+import { getCurrentUser } from "@/lib/auth";
 
 import {
   getLabourRates,
@@ -20,8 +21,16 @@ type Props = {
     address?: string;
   }>;
 };
+
 export default async function Page({ searchParams }: Props) {
   const params = await searchParams;
+
+  const user = await getCurrentUser();
+
+  const canUpdateStatus = Boolean(
+    user &&
+    ["ADMIN", "MASTER_USER", "CONTRACTS", "SUPERINTENDENT"].includes(user.role),
+  );
 
   const [labourRates, equipmentRates, materialRates, jobs, existingReport] =
     await Promise.all([
@@ -29,7 +38,6 @@ export default async function Page({ searchParams }: Props) {
       getEquipmentRates(),
       getMaterialRates(),
       getJobs(),
-
       params.id ? getWorkReportById(params.id) : Promise.resolve(null),
     ]);
 
@@ -42,6 +50,8 @@ export default async function Page({ searchParams }: Props) {
       existingReport={existingReport?.formData ?? null}
       reportId={params.id ?? null}
       ewrNumber={existingReport?.ewrNumber ?? null}
+      reportStatus={existingReport?.status ?? null}
+      canUpdateStatus={canUpdateStatus}
       initialParams={
         params.id
           ? null

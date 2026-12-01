@@ -23,6 +23,7 @@ const emailSchema = z.object({
   cc: z.array(z.string().email()).max(50),
   subject: z.string().trim().min(1).max(255),
   body: z.string().max(20000),
+  confirmResend: z.boolean().default(false),
 });
 
 type ReportRow = {
@@ -94,7 +95,13 @@ export async function POST(
       );
     }
 
-    const { to, cc, subject, body } = validation.data;
+    const {
+    to,
+    cc,
+    subject,
+    body,
+    confirmResend,
+    } = validation.data;
 
     const pdf = formData.get("pdf");
 
@@ -192,49 +199,59 @@ export async function POST(
         );
       }
 
-      // Prevent duplicate or unresolved submissions.
+      // Check previous email submissions.
 
-      const existing = await client.query(
-        `SELECT "id", "status"
-         FROM "EWREmailLog"
-         WHERE "reportId" = $1
-           AND "status" IN (
-             'SENDING', 'UNKNOWN', 'SENT'
-           )
-         LIMIT 1`,
-        [id]
-      );
+const existing = await client.query<{
+  id: string;
+  status: string;
+}>(
+  `SELECT "id", "status"
+   FROM "EWREmailLog"
+   WHERE "reportId" = $1
+     AND "status" IN (
+       'SENDING', 'UNKNOWN', 'SENT'
+     )
+   ORDER BY
+     CASE "status"
+       WHEN 'SENDING' THEN 1
+       WHEN 'UNKNOWN' THEN 2
+       WHEN 'SENT' THEN 3
+     END,
+     "createdAt" DESC
+   LIMIT 1`,
+  [id]
+);
 
-      
-if (existing.rowCount) {
+const previousAttempt = existing.rows[0];
+
+// Prevent simultaneous email submissions.
+
+if (previousAttempt?.status === "SENDING") {
   await client.query("ROLLBACK");
 
-  const previousAttempt = existing.rows[0];
+  return NextResponse.json(
+    {
+      success: false,
+      accepted: false,
+      error:
+        "An email submission is already in progress or awaiting confirmation.",
+      outcome: "SENDING",
+      retryable: false,
+      emailLogId: previousAttempt.id,
+    },
+    { status: 409 }
+  );
+}
 
-  let message: string;
+// Require explicit confirmation before resending.
 
-  switch (previousAttempt.status) {
-    case "SENT":
-      message =
-        "This EWR has already been submitted through Outlook.";
-      break;
+if (previousAttempt && !confirmResend) {
+  await client.query("ROLLBACK");
 
-    case "SENDING":
-      message =
-        "An email submission is already in progress " +
-        "or awaiting confirmation. Do not resend.";
-      break;
-
-    case "UNKNOWN":
-      message =
-        "A previous email submission could not be confirmed. " +
-        "Check Outlook Sent Items and contact an administrator " +
-        "before resending.";
-      break;
-
-    default:
-      message = "Unable to submit this EWR.";
-  }
+  const message =
+    previousAttempt.status === "UNKNOWN"
+      ? "A previous email submission could not be confirmed. Check Outlook Sent Items before resending. The recipient may receive another copy."
+      : "This EWR has previously been emailed. Would you like to send it again?";
 
   return NextResponse.json(
     {
@@ -242,12 +259,16 @@ if (existing.rowCount) {
       accepted: false,
       error: message,
       outcome: previousAttempt.status,
-      retryable: false,
+      requiresConfirmation: true,
+      retryable: true,
       emailLogId: previousAttempt.id,
     },
     { status: 409 }
   );
 }
+
+// A confirmed resend creates a new email log.
+// Previous email records are preserved.
 
 
       attachmentName =
