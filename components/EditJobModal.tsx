@@ -50,7 +50,7 @@ export default function EditJobModal({ job, onClose }: Props) {
   // -----------------------------------------
 
   function validateJobNumber(value: string) {
-    const jobNumberPattern = /^\d{2}-\d{3}$/;
+    const jobNumberPattern = /^\d{2}-\d{2,6}$/;
 
     if (!jobNumberPattern.test(value.trim())) {
       return "Job # must follow the format 26-012.";
